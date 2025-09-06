@@ -1,0 +1,32 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+    <form method="post" enctype="multipart/form-data">
+        <input type="text" name="createAlbum_name">
+        <input type="file" name="createAlbum_avatar">
+        <button type="submit" name="createAlbum_submit" disabled value="true">create</button>
+    </form>
+
+<script>
+    const createAlbum_name = document.getElementsByName('createAlbum_name')[0]
+    const createAlbum_submit = document.getElementsByName('createAlbum_submit')[0]
+    
+    createAlbum_name.addEventListener('input',()=>{
+        if (createAlbum_name.value.length < 3){
+            createAlbum_submit.disabled = true
+        }
+        else{
+            createAlbum_submit.disabled = false
+        }
+    })
+
+
+</script>
+
+</body>
+</html>

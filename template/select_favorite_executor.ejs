@@ -1,0 +1,172 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/css/select_executors.style.css">
+</head>
+<body>
+
+
+    <form id="executor_search">
+        <input type="search" class="executor_search" placeholder="Поиск">
+        <button type="submit">sf</button>
+    </form>
+    
+    
+    <form id="executor_form">
+    <div class="executors_container">
+    <% for(i of executors){ %>
+
+        <div class="this_executor_container">
+        <label class="executor-label">
+            <input class="this_executor_container_input" value="<%= JSON.stringify(i) %>" type="checkbox"> 
+            <img src="/static/image/user_avatars/<%= i.avatar %>" class="executor_image">
+            <div class="executor_name"><%= i.name %></div>
+        </label>
+        </div>
+
+
+    <% } %>
+
+    </div>
+
+    <div class="executors_container_search">
+
+    </div>
+
+    <button type="submit" id="submit_button" class="submit_button">Выбрать</button>
+    </form>
+    
+<script>
+
+let time = null
+
+document.getElementsByClassName('executor_search')[0].addEventListener('input',async (e)=>{
+    e.preventDefault()
+
+    const executor_search = document.getElementsByClassName('executor_search')[0].value
+    
+    if(executor_search == ''){
+        
+        document.getElementsByClassName('executors_container_search')[0].innerHTML = null
+        
+        document.getElementsByClassName('executors_container')[0].style.display = 'flex'
+        time = null
+
+    }
+    else{
+
+    if(time){
+        time = null
+        clearTimeout(time)
+    }
+    else{
+    time = setTimeout(async ()=>{
+    
+
+
+    const result = await fetch('/selection-of-performers/search',{
+        method: 'POST',
+        headers:{
+            'Content-Type': 'application/json',
+        },
+        body:JSON.stringify({executor_search})
+    })
+
+    const parse_result = await result.json()
+
+    document.getElementsByClassName('executors_container')[0].style.display = 'none'
+
+    for(i of parse_result.executors){
+        const this_executor_container = document.createElement('div')
+        this_executor_container.className = 'this_executor_container'
+
+        const executor_label = document.createElement('label')
+        executor_label.className = 'executor-label'
+
+        const this_executor_container_input = document.createElement('input')
+        this_executor_container_input.className = 'this_executor_container_input'
+        this_executor_container_input.type = 'checkbox'
+        this_executor_container_input.value = JSON.stringify(i)
+        executor_label.appendChild(this_executor_container_input)
+
+        const executor_image = document.createElement('img')
+        executor_image.className = 'executor_image'
+        executor_image.src = `/static/image/user_avatars/${i.avatar}`
+        executor_label.appendChild(executor_image)
+
+        const executor_name = document.createElement('div')
+        executor_name.textContent = i.name
+        executor_label.appendChild(executor_name)
+
+        this_executor_container.appendChild(executor_label)
+
+        document.getElementsByClassName('executors_container_search')[0].appendChild(this_executor_container)
+    }},700)}}
+
+})
+
+
+
+
+
+const allCheckboxes = document.querySelectorAll('input[type="checkbox"]');
+
+function block_checkbox(){
+    const checkedBoxes = document.querySelectorAll('input[type="checkbox"]:checked');
+
+    if(checkedBoxes.length >=3){
+        for(i of allCheckboxes){
+            if(!i.checked){
+                i.disabled = true
+            }
+            else{
+                i.disabled = false
+            }
+        }
+    }
+    else{
+        for(i of allCheckboxes){
+            i.disabled = false
+        }
+    }
+}
+
+allCheckboxes.forEach(checkbox => {
+  checkbox.addEventListener('change', block_checkbox);
+});
+
+
+
+
+document.getElementById('executor_form').addEventListener('submit',(e)=>{
+    
+    const checkedBoxes = document.querySelectorAll('input[class="this_executor_container_input"]:checked');
+    if(checkedBoxes.length == 0){
+        return
+    }
+    
+    const selected_executor_array = []
+    for(i of checkedBoxes){
+        if(selected_executor_array.length <= 3)
+        parse_value = JSON.parse(i.value)
+        selected_executor_array.push(parse_value.id)
+    }
+
+
+    fetch('/selection-of-performers',{
+        method: 'POST',
+        headers:{
+            'Content-Type': 'application/json',
+        },
+        body:JSON.stringify({executors:selected_executor_array})
+    })
+
+    
+})
+
+</script>
+
+
+</body>
+</html>

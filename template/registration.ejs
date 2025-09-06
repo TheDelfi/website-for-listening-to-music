@@ -1,0 +1,74 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    
+    <div>
+    <form method="post">
+
+
+<div>
+    <input type="text" minlength="4" maxlength="24" name="registration_input_name" id="input_name">
+</div>
+
+
+<div>
+    <input type="email" minlength="4" maxlength="32" name="registration_input_email" id="input_email">
+</div>
+
+
+<div>
+    <input type="password" minlength="6" maxlength="32" name="registration_input_password" id="input_password">
+</div>
+
+
+<div>
+    <button type="submit" name="registration_button_submit" id="button" value="true" disabled>Ok</button>
+</div>
+
+    </form>
+    </div>
+    <script>
+
+        const registration_input_name = document.getElementsByName('registration_input_name')[0]
+        const registration_input_email = document.getElementsByName('registration_input_email')[0]
+        const registration_input_password = document.getElementsByName('registration_input_password')[0]
+        const registration_button_submit = document.getElementsByName('registration_button_submit')[0]
+
+
+        registration_input_name.addEventListener('input',()=>{
+            if(registration_input_name.value.length > 3 && registration_input_email.value.length > 3 && registration_input_password.value.length > 5){
+                registration_button_submit.disabled = false
+            }
+            else{
+                registration_button_submit.disabled = true
+            }
+        })
+
+
+        registration_input_email.addEventListener('input',()=>{
+            if(registration_input_name.value.length > 3 && registration_input_email.value.length > 3 && registration_input_password.value.length > 5){
+                registration_button_submit.disabled = false
+            }
+            else{
+                registration_button_submit.disabled = true
+            }
+        })
+
+
+        registration_input_password.addEventListener('input',()=>{
+            if(registration_input_name.value.length > 3 && registration_input_email.value.length > 3 && registration_input_password.value.length > 5){
+                registration_button_submit.disabled = false
+            }
+            else{
+                registration_button_submit.disabled = true
+            }
+        })
+
+    </script>
+
+</body>
+</html>

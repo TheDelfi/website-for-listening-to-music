@@ -1,0 +1,2025 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/css/main.style.css">
+    <link rel="preload" href="/static/image/prewiev.png" as="image">
+    <script>
+        // Вставьте этот скрипт в <head> с атрибутом defer
+document.addEventListener('DOMContentLoaded', function() {
+  // Предзагрузка изображения
+  const img = new Image();
+  img.src = '/static/image/prewiev.png';
+
+  img.onload = function() {
+    // Как только изображение загружено
+    const preview = document.querySelector('.preview');
+    const noPreview = document.querySelector('.no_preview');
+    
+    // Показываем превью с анимацией
+    preview.style.transition = 'opacity 1s ease';
+    preview.style.opacity = '1';
+    
+    // Ждем полной загрузки страницы (включая все ресурсы)
+    window.addEventListener('load', function() {
+        // После полной загрузки страницы ждем еще 1.5 секунды
+        setTimeout(function() {
+            // Плавно скрываем превью
+            preview.style.transition = 'opacity 0.5s ease';
+            preview.style.opacity = '0';
+            noPreview.remove();
+            
+            // Удаляем элементы после завершения анимации
+            preview.addEventListener('transitionend', function() {
+                preview.remove();
+                
+            });
+        }, 1500);
+    });
+};
+});
+    </script>
+</head>
+<body>
+
+    
+
+    <div class="top_menu">
+        <form id="change_role_form">
+        <button class="become_a_performer" id="change_role" type="submit">Стать исполнителем</button>
+        </form>
+
+
+        <form id="main_search_form">
+        
+            <input type="search" id='main_search_input' class="main_search_input" placeholder="Что хочешь включить?" maxlength="40">
+
+            <img src="/static/image/search.png" class="main_search_img_search">
+        
+        </form>
+
+
+        <div class="profile">
+            
+            <input type="file" class="profile_img_clicked" accept="image/*" name="profile_img_clicked"> 
+            
+            <img class="profile_add_img" src="/static/image/plus.png">
+            <img class="profile_img" src="/static/image/user_avatars/<%= user_data.avatar %>">
+            <div class="profile_name"><%= user_data.name %></div>
+            <div class="profile_role"><%= user_data.role %></div>
+        </div>
+
+    </div>
+
+
+    <div class="main_left_container">
+        
+        <div class="all_playlist">
+
+            <% if(all_albums_user.length <= 0 && add_profile_albums == undefined && all_playlist.length <= 0 && add_profile_playlists == undefined && user_data.role !== 'Исполнитель'){ %>
+                <div class="this_leftContainer_null">Здесь пока ничего нет, но вы можете это исправить!</div>
+                <% } %>
+
+            <% if(user_data.role == 'Исполнитель'){ %>
+            <form id="your_profile">
+            <div class="your_albums">Ваш профиль</div>
+            <div class="current_playlist">
+                <button class="current_profile_button" value="<%= user_data.id %>" type="submit">
+                    <img class="current_profile_image" src='/static/image/user_avatars/<%= user_data.avatar %>'>
+                    <div class="current_profile_name"><%= user_data.name %></div>
+                    <div class="current_profile_role"><%= user_data.role %></div>
+                </button>
+            </div>
+            </form>
+            <hr class="your_albums_line">
+            <% } %>
+
+            
+            <form id="select_album"> 
+            <% if(all_albums_user.length > 0){ %>
+                <div class="your_albums">Ваши альбомы</div>
+                   
+                <% for(i of all_albums_user){ %>
+                    <div class="current_playlist">
+                        <button class="current_playlist_button" value="<%= JSON.stringify(i) %>" type="submit">
+                            <img class="current_playlist_image" src='/static/image/album_avatars/<%= i.avatar %>'>
+                            <div class="current_playlist_name"><%= i.name %></div>
+                            <div class="current_playlist_user_name">Альбом  ●  <%= i.user_name %></div>
+                        </button>
+                    </div>
+                <% } %>
+                        
+                <hr class="your_albums_line">
+            <% } %>
+
+
+
+            <% if(add_profile_albums !== undefined){ %>
+                <div class="your_albums">Добавленные альбомы</div>
+    
+                <% for(i of add_profile_albums){ %>
+    
+                    <div class="current_playlist">
+                        <button class="current_playlist_button" value="<%= JSON.stringify(i) %>" type="submit">
+                            <img class="current_playlist_image" src='/static/image/album_avatars/<%= i.avatar %>'>
+                            <div class="current_playlist_name"><%= i.name %></div>
+                            <div class="current_playlist_user_name">Альбом  ●  <%= i.user_name %></div>
+                            <div class="album_remove" type="submit"  onclick="delete_album(this)">
+                                <img src="/static/image/Trash 2.png" class="remove_img">
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <% } %>
+                    <hr class="your_albums_line">
+                    <%}%>
+                </form>
+
+
+
+            <form id="select_playlist">
+            <% if(all_playlist.length > 0){ %>
+            <div class="your_albums">Ваши плейлисты</div>
+            
+
+            <% for(i of all_playlist){ %>
+
+                <div class="current_playlist">
+                    <button class="current_playlist_button" value="<%= JSON.stringify(i) %>" type="submit">
+                        <img class="current_playlist_image" src='/static/image/playlist_avatars/<%= i.avatar %>'>
+                        <div class="current_playlist_name"><%= i.name %></div>
+                        <div class="current_playlist_user_name">Плейлист  ●  <%= i.user_name %></div>
+                    </button>
+                </div>
+                
+                <% } %>
+                
+            <hr class="your_albums_line">
+            <% } %>
+
+            <% if(add_profile_playlists !== undefined){ %>
+            <div class="your_albums">Добавленные плейлисты</div>
+
+            <% for(i of add_profile_playlists){ %>
+
+                <div class="current_playlist">
+                    <button class="current_playlist_button" value="<%= JSON.stringify(i) %>" type="submit">
+                        <img class="current_playlist_image" src='/static/image/playlist_avatars/<%= i.avatar %>'>
+                        <div class="current_playlist_name"><%= i.name %></div>
+                        <div class="current_playlist_user_name">Плейлист  ●  <%= i.user_name %></div>
+
+                        <div class="album_remove" type="submit"  onclick="delete_album(this)">
+                            <img src="/static/image/Trash 2.png" class="remove_img">
+                        </div>
+                    </button>
+                </div>
+                
+                <% } %>
+                <hr class="your_albums_line">
+                <%}%>
+
+
+        </form>
+        </div>
+    </div>
+
+
+
+
+
+    <div class="main_center_container">
+
+        <div class="main_center_container_recommendation">
+
+            <% if(recommendation){ %>
+            <div class="text_for_rec_1">Рекомендации на основе ваших последних прослушиваний</div>
+            <div class="music_recommendation">
+                <% for(i of recommendation){ %>
+                    <button class="music_recommendation_this_music_container" value="<%= JSON.stringify(i) %>" onclick="new_music(this.value,'not null')">
+                        <img class="music_recommendation_this_music_container_img" src='/static/image/album_avatars/<%= i.music_avatar %>'>
+                        <div class="music_recommendation_this_music_container_name"><%= i.name.slice(0,-4) %></div>
+                        <div class="music_recommendation_this_music_container_author"><%= i.user_name %></div>
+                    </button>
+                <% } %>
+            </div>
+            <% } %>
+
+
+            <div class="text_for_rec_1">Популярные треки</div>
+            <div class="music_recommendation">
+                <% for(i of popular_recommendation){ %>
+                    <button class="music_recommendation_this_music_container" value="<%= JSON.stringify(i) %>" onclick="new_music(this.value,'not null')">
+                        <img class="music_recommendation_this_music_container_img" src='/static/image/album_avatars/<%= i.music_avatar %>'>
+                        <div class="music_recommendation_this_music_container_name"><%= i.name.slice(0,-4) %></div>
+                        <div class="music_recommendation_this_music_container_author"><%= i.user_name %></div>
+                    </button>
+                <% } %>
+    
+            </div>
+
+
+
+
+            <% if(recently_listened_to) {%>
+            <div class="text_for_rec_1">Недавно прослушано</div>
+            <div class="music_recommendation">
+                <% for(i of recently_listened_to){ %>
+                    <button class="music_recommendation_this_music_container" value="<%= JSON.stringify(i) %>" onclick="new_music(this.value,'not null')">
+                        <img class="music_recommendation_this_music_container_img" src='/static/image/album_avatars/<%= i.music_avatar %>'>
+                        <div class="music_recommendation_this_music_container_name"><%= i.name.slice(0,-4) %></div>
+                        <div class="music_recommendation_this_music_container_author"><%= i.user_name %></div>
+                    </button>
+                <% } %>
+    
+            </div>
+            <% } %>
+
+
+
+
+            <% if(recommendation_playlist) {%>
+                <div class="text_for_rec_1">Рекомендуемые плейлисты</div>
+                <div class="music_recommendation">
+                    <form id="select_playlist2">
+                    <% for(i of recommendation_playlist){ %>
+                        <button type="submit" class="playlist_recommendation_this_playlist_container" value="<%= JSON.stringify(i) %>">
+                            <img class="playlist_recommendation_this_playlist_container_img" src='/static/image/playlist_avatars/<%= i.avatar %>'>
+                            <div class="playlist_recommendation_this_playlist_container_name"><%= i.name %></div>
+                            <div class="playlist_recommendation_this_playlist_container_author"><%= i.user_name %></div>
+                        </button>
+                    <% } %>
+                    </form>
+                </div>
+                <% } %>
+
+
+
+
+                <% if(recently_listened_to_playlists) {%>
+                    <div class="text_for_rec_1">Недавно прослушанные плейлисты</div>
+                    <div class="music_recommendation">
+                        <form id="select_playlist3">
+                        <% for(i of recently_listened_to_playlists){ %>
+                            <button type="submit" class="playlist_recommendation_this_playlist_container" value="<%= JSON.stringify(i) %>">
+                                <img class="playlist_recommendation_this_playlist_container_img" src='/static/image/playlist_avatars/<%= i.avatar %>'>
+                                <div class="playlist_recommendation_this_playlist_container_name"><%= i.name %></div>
+                                <div class="playlist_recommendation_this_playlist_container_author"><%= i.user_name %></div>
+                            </button>
+                        <% } %>
+                        </form>
+                    </div>
+                    <% } %>
+
+
+
+
+                <% if(recommendation_album) {%>
+                    <div class="text_for_rec_1">Рекомендуемые альбомы</div>
+                    <div class="music_recommendation">
+                        <form id="select_album_main_container">
+                        <% for(i of recommendation_album){ %>
+                            <button type="submit" class="album_recommendation_this_album_container" value="<%= JSON.stringify(i) %>">
+                                <img class="album_recommendation_this_album_container_img" src='/static/image/album_avatars/<%= i.avatar %>'>
+                                <div class="album_recommendation_this_album_container_name"><%= i.name %></div>
+                                <div class="album_recommendation_this_album_container_author"><%= i.user_name %></div>
+                            </button>
+                        <% } %>
+                        </form>
+                    </div>
+                    <% } %>
+
+
+
+                    <% if(recently_listened_to_albums) {%>
+                        <div class="text_for_rec_1">Недавно прослушанные альбомы</div>
+                        <div class="music_recommendation">
+                            <form id="select_album_main_containerTwo">
+                            <% for(i of recently_listened_to_albums){ %>
+                                <button type="submit" class="album_recommendation_this_album_container" value="<%= JSON.stringify(i) %>">
+                                    <img class="album_recommendation_this_album_container_img" src='/static/image/album_avatars/<%= i.avatar %>'>
+                                    <div class="album_recommendation_this_album_container_name"><%= i.name %></div>
+                                    <div class="album_recommendation_this_album_container_author"><%= i.user_name %></div>
+                                </button>
+                            <% } %>
+                            </form>
+                        </div>
+                        <% } %>
+
+
+                        <% if(recommendation_executor) {%>
+                            <div class="text_for_rec_1">Рекомендуемые исполнители</div>
+                            <div class="music_recommendation">
+                                <form id="select_executor_main">
+                                <% for(i of recommendation_executor){ %>
+                                    <button type="submit" class="executor_recommendation_this_executor_container" value="<%= i.id %>">
+                                        <img class="executor_recommendation_this_executor_container_img" src='/static/image/user_avatars/<%= i.avatar %>'>
+                                        <div class="executor_recommendation_this_executor_container_name"><%= i.name %></div>
+                                    </button>
+                                <% } %>
+                                </form>
+                            </div>
+                            <% } %>
+
+
+        </div>
+
+
+        
+
+
+
+        <div class="main_center_container_header">
+
+        </div>
+        
+        
+        <div class="all_music_list" id="all_music_list"></div>
+        
+        <div class="search_result_container" id="search_result_container"></div>
+
+    </div>
+
+
+    <div class="the_player">
+        
+        <audio class="audio_player" src=""></audio>
+            
+        <div class="custom-audio-controls">
+            
+            <img src="/static/image/Rectangle 8@2x1.png" class="current_music_image">
+            <div class="current_music_name"></div>
+            <div class="current_music_author"></div>
+
+
+            <form id="previous_music_play">
+                    
+                <button class="previous_button" type="submit">
+                    <img src="/static/image/previous button.png" class="previous_button_img">
+                </button>
+                
+            </form>
+                
+
+            <button class="play_button" onclick="audio_play()">
+                <img src="/static/image/he.png" class="play_button_img" id="play_button_hover">
+            </button>
+                
+
+            <form id="next_music_play">
+                
+                <button class="next_button" type="submit">
+                    <img src="/static/image/next button.png" class="next_button_img">
+                </button>
+                
+            </form>
+                
+                
+            <div class="Time_player">
+
+                <div class="current_time">-:--</div>
+                <input type="range" class="currentTime_slider" min="0" max="100" step="0.01" value="1" placeholder="52">
+                <div class="over_time">-:--</div>
+                
+            </div>
+                
+                
+            <div class="volume_container">
+                    
+                <button class="on_off_volume" onclick="on_off_volume()">
+                    <img src="/static/image/Volume 2.png" class="volume_button_img">
+                </button> 
+
+                <input type="range" class="volume_slider" min="0" max="1" step="0.01" value="1" placeholder="52">
+            </div>
+        
+        </div>
+    
+    
+    </div>
+
+    
+<script>
+
+
+    
+
+    const current_music_image = document.getElementsByClassName('current_music_image')[0]
+    const current_music_name = document.getElementsByClassName('current_music_name')[0]
+    const current_music_author = document.getElementsByClassName('current_music_author')[0]
+    const play_button = document.getElementsByClassName('play_button')[0]
+    const volume_slider = document.getElementsByClassName('volume_slider')[0]
+    const play_button_img = document.getElementsByClassName('play_button_img')[0]
+    const volume_button_img = document.getElementsByClassName('volume_button_img')[0]
+    const audio_player = document.getElementsByClassName('audio_player')[0];
+    const currentTime_slider = document.getElementsByClassName('currentTime_slider')[0];
+    const over_time = document.getElementsByClassName('over_time')[0];
+    const current_time = document.getElementsByClassName('current_time')[0];
+
+
+
+
+    async function change_avatar(event) {
+        const avatar = event.target.files[0]
+        
+
+        if(avatar.size < 28006393 && (avatar.type == 'image/jpeg' || avatar.type == 'image/webp')){
+            const formdata = new FormData()            
+            formdata.append('change_avatar',avatar)
+            fetch('/change_avatar',{
+                method: 'POST',
+                body:formdata
+
+            })
+        }
+
+    }
+
+
+    document.getElementsByClassName('profile_img_clicked')[0].addEventListener('change', change_avatar )
+
+let time = null
+
+document.getElementById('main_search_input').addEventListener('input',async ()=>{
+    const search_value = document.getElementById('main_search_input').value
+    if(time){
+        clearTimeout(time)
+    }
+    
+    
+    time = setTimeout(async ()=>{
+        
+        if(search_value == ''){
+                document.getElementById('search_result_container').innerHTML = ''
+                document.getElementById('search_result_container').style.display = 'none'
+                
+                if(document.getElementsByClassName('main_center_container_recommendation')[0].style.display == 'none' && !document.getElementsByClassName('main_center_container_header')[0].textContent.trim()){
+                    
+                document.getElementsByClassName('main_center_container_recommendation')[0].style.display = 'block'
+            }
+            
+        }
+
+        else{
+            if(document.getElementsByClassName('main_center_container_header')[0].textContent.trim() == ''){
+                console.log('eee')
+            document.getElementById('search_result_container').style.display = 'block'
+            }
+            
+        
+        search = await fetch(`/search_request?value=${search_value.substring(0,30)}`,{
+            method: 'POST'
+        })
+        time = null
+
+        search_result = await search.json()
+
+        main_container = document.getElementById('search_result_container')
+
+
+        if(document.getElementsByClassName('main_center_container_recommendation')[0]){
+                document.getElementsByClassName('main_center_container_recommendation')[0].style.display = 'none'
+            }
+
+        if(main_container){
+            main_container.innerHTML = ''
+        }
+
+
+        if(search_result.music_search_result.length > 0){
+            const zagolovok = document.createElement('div')
+            zagolovok.className = 'text_for_rec_1'
+            zagolovok.textContent = 'Треки найденные по вашему запросу'
+            
+            const music_container = document.createElement('div')
+            music_container.className = 'music_recommendation'
+
+            for(i of search_result.music_search_result){
+                const button_music = document.createElement('button')
+                button_music.value = JSON.stringify(i)
+                button_music.type = 'submit'
+
+                button_music.addEventListener('click',()=>{
+                    new_music(button_music.getAttribute('value'),'not null')
+                })
+
+
+                button_music.className = 'music_recommendation_this_music_container'
+
+                button_music.innerHTML =  `
+                <img class='music_recommendation_this_music_container_img' src='/static/image/album_avatars/${i.music_avatar}'>
+                <div class='music_recommendation_this_music_container_name'>${i.name.slice(0,-4)}</div> 
+                <div class='music_recommendation_this_music_container_author'>${ i.user_name }</div>`
+
+                music_container.appendChild(button_music)
+            }
+
+
+            main_container.appendChild(zagolovok)
+            main_container.appendChild(music_container)
+        }
+
+
+
+        if(search_result.album_search_result.length > 0){
+            const album_zagolovok = document.createElement('div')
+            album_zagolovok.className = 'text_for_rec_1'
+            album_zagolovok.textContent = 'Альбомы найденные по вашему запросу'
+            
+            const container = document.createElement('div')
+            container.className = 'music_recommendation'
+
+            const form_album = document.createElement('form')
+            form_album.id = 'select_album_main_container_search'
+            form_album.addEventListener('submit',select_album)
+            container.append(form_album)
+            main_container.appendChild(album_zagolovok)
+            main_container.appendChild(container)
+
+
+
+            for(i of search_result.album_search_result){
+                const album_button = document.createElement('button')
+                album_button.type = 'submit'
+                album_button.className = 'album_recommendation_this_album_container'
+                album_button.value = JSON.stringify(i)
+
+                album_button.innerHTML = `
+                <img class="album_recommendation_this_album_container_img" src='/static/image/album_avatars/${i.avatar }'>
+                <div class="album_recommendation_this_album_container_name">${ i.name }</div>
+                <div class="album_recommendation_this_album_container_author">${ i.user_name }</div>`
+
+                form_album.appendChild(album_button)
+            }
+        }
+
+
+
+
+        if(search_result.playlist_search_result.length > 0){
+            
+            const playlist_zagolovok = document.createElement('div')
+            playlist_zagolovok.className = 'text_for_rec_1'
+            playlist_zagolovok.textContent = 'Плейлисты найденные по вашему запросу'
+
+            const all_playlist_container = document.createElement('div')
+            all_playlist_container.className = 'music_recommendation'
+
+            const playlist_form = document.createElement('form')
+            playlist_form.id = 'select_playlist_search'
+            playlist_form.addEventListener('submit',select_playlist)
+
+            all_playlist_container.appendChild(playlist_form)
+
+            main_container.appendChild(playlist_zagolovok)
+            main_container.appendChild(all_playlist_container)
+
+            for(i of search_result.playlist_search_result){
+                const playlist_button = document.createElement('button')
+                playlist_button.type = 'submit'
+                playlist_button.className = 'playlist_recommendation_this_playlist_container'
+                playlist_button.value = JSON.stringify(i)
+
+
+                playlist_button.innerHTML = `
+                <img class="playlist_recommendation_this_playlist_container_img" src='/static/image/playlist_avatars/${i.avatar }'>
+                <div class="playlist_recommendation_this_playlist_container_name">${ i.name }</div>
+                <div class="playlist_recommendation_this_playlist_container_author">${ i.user_name }</div>`
+
+                playlist_form.appendChild(playlist_button)
+            }
+        }
+
+        
+
+        if(search_result.executor_search_result.length > 0){
+
+
+            const executor_zagolovok = document.createElement('div')
+            executor_zagolovok.className = 'text_for_rec_1'
+            executor_zagolovok.textContent = 'Исполнители найденные по вашему запросу'
+
+            const all_executor_container = document.createElement('div')
+            all_executor_container.className = 'music_recommendation'
+
+            const executor_form = document.createElement('form')
+            executor_form.id = 'select_executor_search'
+            executor_form.addEventListener('submit',profile_create)
+
+            all_executor_container.appendChild(executor_form)
+
+            main_container.appendChild(executor_zagolovok)
+            main_container.appendChild(all_executor_container)
+
+            for(i of search_result.executor_search_result){
+                const executor_button = document.createElement('button')
+                executor_button.type = 'submit'
+                executor_button.className = 'executor_recommendation_this_executor_container'
+                executor_button.value = i.id
+
+
+                executor_button.innerHTML = `
+                <img class="executor_recommendation_this_executor_container_img" src='/static/image/user_avatars/${ i.avatar }'>
+                <div class="executor_recommendation_this_executor_container_name">${ i.name }</div>`
+
+                executor_form.appendChild(executor_button)
+            }
+
+        }
+
+    }
+    
+
+
+
+
+    },600)
+})
+
+
+
+    async function profile_create(clicked){
+        clicked.preventDefault()
+        let user_id
+
+        if(clicked.target.querySelector('.executor_recommendation_this_executor_container')){
+            user_id = clicked.submitter.value
+        }
+
+        else if(clicked.target.querySelector('.current_profile_button')){
+            user_id = clicked.target.querySelector('.current_profile_button').getAttribute('value')
+        }
+
+        
+
+        
+
+
+        
+        const result_fetch = await fetch('/get_executor_data',{
+            method:'POST',
+            headers:{
+                'Content-Type': 'application/json'
+            },
+            body:JSON.stringify({id:user_id})
+        })
+        
+
+        const result = await result_fetch.json()
+
+        
+
+        document.getElementsByClassName('main_center_container_header')[0].innerHTML = `
+        <img class='profile_main_img' src='/static/image/user_avatars/${result.user.avatar}'>
+        <button class='button_back_to_main_page'><img class='img_back_to_main_page' src='/static/image/Arrow 1.png' onclick='back_to_main_page()'></button>
+        <div class='playlist_main_profile'>Исполнитель</div> 
+        <div class='profile_main_name'>${result.user.name}</div>
+        <div class='playlist_background_img_container'><img class='playlist_background_img' src='/static/image/user_avatars/${result.user.avatar}' ><div>`
+        document.getElementsByClassName('all_music_list')[0].innerHTML = ''
+
+        fast_custom_param('select_albm_or_plst','executor')
+        fast_custom_param('selectId',result.user.id)
+        
+        create_container_for_all_music(result.music,'executor','Исполнитель')
+        save_img_buttons()
+        const albums_list = document.createElement('div')
+        albums_list.className = 'current_playlist'
+
+        const main_container = document.createElement('div')
+        main_container.className = 'main_center_container_recommendation'
+        const container = document.createElement('div')
+
+        const text_for_rec_1 = document.createElement('div')
+        text_for_rec_1.textContent = 'Альбомы исполнителя'
+        text_for_rec_1.className = 'text_for_rec_1'
+        main_container.appendChild(text_for_rec_1)
+
+        container.className = 'music_recommendation'
+        const form_container = document.createElement('form')
+        form_container.id = 'select_playlist3'
+
+        form_container.addEventListener('submit',select_album)
+
+        container.appendChild(form_container)
+        main_container.appendChild(container)
+        document.getElementById('all_music_list').style.top = '325px'
+        for(i of result.album){
+            
+            const button_container = document.createElement('button')
+            button_container.className = "profile_this_album_container"
+            button_container.value = JSON.stringify(i)
+            button_container.type = 'submit'
+            
+
+
+            const image = document.createElement('img');
+            image.className = "playlist_recommendation_this_playlist_container_img";
+            image.src = `/static/image/album_avatars/${i.avatar}`;
+            button_container.appendChild(image);
+
+            const nameDiv = document.createElement('div');
+            nameDiv.className = "profile_this_album_container_name";
+            nameDiv.textContent = i.name;
+            button_container.appendChild(nameDiv);
+
+            const userNameDiv = document.createElement('div');
+            userNameDiv.className = "profile_this_album_container_author";
+            userNameDiv.textContent = `Альбом  ●  ${i.user_name}`;
+            button_container.appendChild(userNameDiv);
+
+            form_container.appendChild(button_container)
+
+        }
+
+        document.getElementById('all_music_list').appendChild(main_container)
+
+
+    }
+
+
+
+if(document.getElementById('select_executor_main')){
+    document.getElementById('select_executor_main').addEventListener('submit',profile_create)
+}
+
+if(document.getElementById('your_profile')){
+    document.getElementById('your_profile').addEventListener('submit',profile_create)}
+
+
+
+    async function check_role(){
+        const res = await fetch('/user_role',{
+            method:'GET'
+            
+        })
+        const parse_result = await res.json()
+        
+        if(!parse_result.status){
+            document.getElementById('change_role').className = 'become_a_perfomer_disabled'
+            document.getElementById('change_role').textContent = 'Вы исполнитель'
+            document.getElementById('change_role').disabled = true
+
+        }
+    }
+    check_role()
+
+
+
+    document.getElementById('change_role_form').addEventListener('submit', (event)=>{
+        event.preventDefault()
+        fetch('/change_role',{
+            method:'POST'
+        })
+        check_role()
+    })
+
+    
+
+    document.getElementsByClassName('main_center_container_recommendation')[0].addEventListener('contextmenu', (event)=>{
+        event.preventDefault()
+    });
+
+
+
+
+
+document.getElementsByClassName('main_center_container_recommendation')[0].addEventListener('mousedown',mini_menu_functional)
+
+
+document.getElementsByClassName('search_result_container')[0].addEventListener('mousedown',mini_menu_functional)
+
+
+
+async function mini_menu_functional(event){
+    const button = event.target.closest('.music_recommendation_this_music_container')
+    
+    const button_playlist = event.target.closest('.playlist_recommendation_this_playlist_container')
+
+    const button_album = event.target.closest('.album_recommendation_this_album_container')
+
+    event.preventDefault()
+
+    if(!button && !button_playlist && !button_album){return}
+
+    else if(button && event.button == 2){
+
+        const result = await fetch('/get_all_your_playlists',{
+            method:'POST',
+            headers:{
+                'Content-Type': 'application/json'
+            },
+        })
+
+
+        const parse_result = await result.json()
+
+        if(parse_result[0].status == 0){
+            return
+        }
+
+        
+        const mini_menu = document.createElement('div')
+        mini_menu.className = 'mini_menu'
+
+
+        const mini_menu_chapter_playlist = document.createElement('div')
+        mini_menu_chapter_playlist.className = 'mini_menu_chapter_playlist'
+
+        
+        for (i of parse_result){
+
+            const mini_menu_chapter_playlist_this_playlist = document.createElement('button')
+            mini_menu_chapter_playlist_this_playlist.value = JSON.stringify(i)
+            mini_menu_chapter_playlist_this_playlist.className = 'mini_menu_chapter_playlist_this_playlist'
+            
+            mini_menu_chapter_playlist_this_playlist.addEventListener('click',async ()=>{   
+                const music_stringify = button.getAttribute('value')
+                const music = JSON.parse(music_stringify)
+                const playlist = mini_menu_chapter_playlist_this_playlist.getAttribute('value')
+                playlist_id =  JSON.parse(playlist)
+
+                fetch('/add_music_at_playlist',{
+                    method:'POST',
+                    headers:{
+                        'Content-Type': 'application/json'
+                    },
+                    body:JSON.stringify({
+                        music_id:music.id,
+                        playlist_id:playlist_id.id
+                    })
+                    },
+                )
+                document.getElementsByClassName('mini_menu')[0].remove()
+                document.getElementsByClassName('background_button')[0].remove()
+            })
+            
+            mini_menu_chapter_playlist_this_playlist.innerHTML = `
+            <img class='mini_menu_chapter_playlist_this_playlist_img' src='/static/image/playlist_avatars/${i.avatar}'>
+            <div class='mini_menu_chapter_playlist_this_playlist_name'>${i.name}</div>
+            `
+
+            mini_menu_chapter_playlist.appendChild(mini_menu_chapter_playlist_this_playlist)
+
+        }
+
+
+        const select_playlist = document.createElement('button')
+        select_playlist.className = 'mini_menu_select_playlist'
+        select_playlist.textContent = 'Добавить в плейлист'
+        mini_menu.appendChild(select_playlist)
+
+        const existingMiniMenu = document.querySelector('.mini_menu');
+        if (existingMiniMenu) {
+            existingMiniMenu.remove();
+        }
+
+
+        const mouseX = event.clientX;
+        const mouseY = event.clientY;
+
+
+        let posX = mouseX;
+        let posY = mouseY + 20;
+
+        mini_menu.style.left = `${posX}px`;
+        mini_menu.style.top = `${posY}px`;
+
+        mini_menu_chapter_playlist.style.left = `${175}px`
+        mini_menu_chapter_playlist.style.top = `${0}px`
+
+        const background = document.createElement('button')
+        background.className = 'background_button'
+
+        background.addEventListener('contextmenu', (event)=>{
+            event.preventDefault()
+        });
+
+        background.addEventListener('mousedown',()=>{
+            document.getElementsByClassName('mini_menu')[0].remove()
+            background.remove()
+        })
+
+        mini_menu.appendChild(mini_menu_chapter_playlist)
+        document.body.appendChild(background)
+        document.body.appendChild(mini_menu)
+    }
+
+
+
+
+    else if(button_playlist && event.button == 2){
+        
+        
+        const mini_menu = document.createElement('div')
+        mini_menu.className = 'mini_menu'
+
+        const select_playlist = document.createElement('button')
+        select_playlist.addEventListener('click',async (event_2)=>{
+            fetch('add_playlist_show',{
+                method:'POST',
+                headers:{
+                    'Content-Type': 'application/json'
+                },
+                body:button_playlist.getAttribute('value')
+            })
+
+            document.querySelector('.mini_menu').remove()
+            document.getElementsByClassName('background_button')[0].remove()
+
+        })
+        select_playlist.className = 'mini_menu_select_playlist'
+        select_playlist.textContent = 'Добавить этот плейлист'
+        mini_menu.appendChild(select_playlist)
+
+        const existingMiniMenu = document.querySelector('.mini_menu');
+        if (existingMiniMenu) {
+            existingMiniMenu.remove();
+        }
+
+
+        const mouseX = event.clientX;
+        const mouseY = event.clientY;
+
+
+        let posX = mouseX;
+        let posY = mouseY + 20;
+
+        mini_menu.style.left = `${posX}px`;
+        mini_menu.style.top = `${posY}px`;
+
+        const background = document.createElement('button')
+        background.className = 'background_button'
+
+        background.addEventListener('contextmenu', (event)=>{
+            event.preventDefault()
+        });
+
+        background.addEventListener('mousedown',()=>{
+            document.getElementsByClassName('mini_menu')[0].remove()
+            background.remove()
+        })
+
+        document.body.appendChild(background)
+        document.body.appendChild(mini_menu)   
+    }
+
+    else if(button_album && event.button == 2){
+        
+        
+        
+        const mini_menu = document.createElement('div')
+        mini_menu.className = 'mini_menu'
+
+        const select_playlist = document.createElement('button')
+        select_playlist.addEventListener('click',async (event_2)=>{
+            fetch('add_album_show',{
+                method:'POST',
+                headers:{
+                    'Content-Type': 'application/json'
+                },
+                body:button_album.getAttribute('value')
+            })
+
+            document.querySelector('.mini_menu').remove()
+            document.getElementsByClassName('background_button')[0].remove()
+
+        })
+        select_playlist.className = 'mini_menu_select_playlist'
+        select_playlist.textContent = 'Добавить этот альбом'
+        mini_menu.appendChild(select_playlist)
+
+        const existingMiniMenu = document.querySelector('.mini_menu');
+        if (existingMiniMenu) {
+            existingMiniMenu.remove();
+        }
+
+
+        const mouseX = event.clientX;
+        const mouseY = event.clientY;
+
+
+        let posX = mouseX;
+        let posY = mouseY + 20;
+
+        mini_menu.style.left = `${posX}px`;
+        mini_menu.style.top = `${posY}px`;
+
+        const background = document.createElement('button')
+        background.className = 'background_button'
+
+        background.addEventListener('contextmenu', (event)=>{
+            event.preventDefault()
+        });
+
+        background.addEventListener('mousedown',()=>{
+            document.getElementsByClassName('mini_menu')[0].remove()
+            background.remove()
+        })
+
+        document.body.appendChild(background)
+        document.body.appendChild(mini_menu)   
+    }
+}
+
+
+
+
+async function create_mini_menu(ev){
+    clicked_music = ev.target.closest('.playlist_this_music_container')
+
+    if(!clicked_music || ev.button !== 2){return}
+    ev.preventDefault()
+
+    const button = clicked_music.querySelector('.music_button_main')
+
+    const result = await fetch('/get_all_your_playlists',{
+            method:'POST',
+            headers:{
+                'Content-Type': 'application/json'
+            },
+        })
+        const parse_result = await result.json()
+
+        
+        const mini_menu = document.createElement('div')
+        mini_menu.className = 'mini_menu'
+
+
+        const mini_menu_chapter_playlist = document.createElement('div')
+        mini_menu_chapter_playlist.className = 'mini_menu_chapter_playlist'
+
+        
+        for (i of parse_result){
+
+            const mini_menu_chapter_playlist_this_playlist = document.createElement('button')
+            mini_menu_chapter_playlist_this_playlist.value = JSON.stringify(i)
+            mini_menu_chapter_playlist_this_playlist.className = 'mini_menu_chapter_playlist_this_playlist'
+            
+            mini_menu_chapter_playlist_this_playlist.addEventListener('click',async ()=>{   
+                const music_stringify = button.getAttribute('value')
+                const music = JSON.parse(music_stringify)
+                const playlist = mini_menu_chapter_playlist_this_playlist.getAttribute('value')
+                playlist_id =  JSON.parse(playlist)
+
+                fetch('/add_music_at_playlist',{
+                    method:'POST',
+                    headers:{
+                        'Content-Type': 'application/json'
+                    },
+                    body:JSON.stringify({
+                        music_id:music.id,
+                        playlist_id:playlist_id.id
+                    })
+                    },
+                )
+                document.getElementsByClassName('mini_menu')[0].remove()
+                document.getElementsByClassName('background_button')[0].remove()
+            })
+            
+            mini_menu_chapter_playlist_this_playlist.innerHTML = `
+            <img class='mini_menu_chapter_playlist_this_playlist_img' src='/static/image/playlist_avatars/${i.avatar}'>
+            <div class='mini_menu_chapter_playlist_this_playlist_name'>${i.name}</div>
+            `
+
+            mini_menu_chapter_playlist.appendChild(mini_menu_chapter_playlist_this_playlist)
+
+        }
+
+
+        const select_playlist = document.createElement('button')
+        select_playlist.className = 'mini_menu_select_playlist'
+        select_playlist.textContent = 'Добавить в плейлист'
+        mini_menu.appendChild(select_playlist)
+
+        const existingMiniMenu = document.querySelector('.mini_menu');
+        if (existingMiniMenu) {
+            existingMiniMenu.remove();
+        }
+        
+
+
+        const mouseX = ev.clientX;
+        const mouseY = ev.clientY;
+
+
+        let posX = mouseX;
+        let posY = mouseY + 20;
+
+        mini_menu.style.left = `${posX}px`;
+        mini_menu.style.top = `${posY}px`;
+
+
+        mini_menu_chapter_playlist.style.left = `${175}px`
+        mini_menu_chapter_playlist.style.top = `${0}px`
+
+        const background = document.createElement('button')
+        background.className = 'background_button'
+
+        background.addEventListener('contextmenu', (event)=>{
+            event.preventDefault()
+        });
+
+        background.addEventListener('mousedown',()=>{
+            document.getElementsByClassName('mini_menu')[0].remove()
+            background.remove()
+        })
+
+        mini_menu.appendChild(mini_menu_chapter_playlist)
+        document.body.appendChild(background)
+        document.body.appendChild(mini_menu)
+
+
+}
+
+
+
+document.getElementById('all_music_list').addEventListener('mousedown',create_mini_menu)
+
+
+
+    // функция для быстрого изменения параметров в сыллке
+function fast_custom_param(name_param=null,value_param=null) {
+    const params = new URLSearchParams(window.location.search);
+    
+    let play_albm_or_plst = params.get('play_albm_or_plst');
+    let selectId = params.get('selectId');
+    let select_albm_or_plst = params.get('select_albm_or_plst');
+    let playedId = params.get('playedId');
+    let main_page = params.get('main_page')
+
+
+    if(name_param == 'play_albm_or_plst'){
+        play_albm_or_plst = value_param
+    }
+
+    if (name_param == 'selectId'){
+        selectId = value_param
+    }
+
+    if(name_param == 'select_albm_or_plst'){
+        select_albm_or_plst = value_param
+    }
+
+    if(name_param == 'playedId'){
+        playedId = value_param
+    }
+
+
+    if(name_param == 'main_page'){
+        main_page = value_param
+    }
+
+    const new_url_params = `/?main_page=${main_page || 'true'}&select_albm_or_plst=${select_albm_or_plst || '0'}&play_albm_or_plst=${play_albm_or_plst || '0'}&selectId=${selectId || '0'}&playedId=${playedId || '0'}`;
+    history.pushState(null, '', new_url_params)
+
+}
+
+
+function back_to_main_page(){
+    fast_custom_param('main_page','true')
+    fast_custom_param('selectId','0')
+    document.getElementsByClassName('main_center_container_header')[0].innerHTML = ''
+    document.getElementsByClassName('all_music_list')[0].innerHTML = ''
+    if(document.querySelector('.search_result_container').innerHTML){
+        
+        document.querySelector('.search_result_container').style.display = 'block'
+    }
+    else{
+        
+    document.querySelector('.main_center_container_recommendation').style.display = 'block';
+    }
+}
+
+
+
+
+// header_album_playlist_noneINFO
+// это чтобы создать хеадер плейлиста или альбома
+
+function header_main_container(img_src,name,username,playlist_or_album_select=none){
+    let type = playlist_or_album_select
+
+    document.getElementsByClassName('main_center_container_header')[0].innerHTML = `<img class='playlist_main_img' src='${img_src}'>
+    <button class='button_back_to_main_page'><img class='img_back_to_main_page' src='/static/image/Arrow 1.png' onclick='back_to_main_page()'></button>
+    <div class='playlist_main_playlist'>${type}</div> 
+    <div class='playlist_main_name'>${name}</div>
+    <div class='playlist_main_username'>${username} ● 0 треков</div> 
+    <div class='playlist_background_img_container'><img class='playlist_background_img' src='${img_src}'><div>`
+
+    document.getElementsByClassName('all_music_list')[0].innerHTML = ''
+}
+
+
+
+
+// create_for all music container in list_music in main container
+// это чтобы создать контейнер для одной из списка песен
+
+function create_container_for_all_music(music,data,playlist_or_album_select=none){
+    let playlist_number_list_music = 0
+    document.querySelector('.main_center_container_recommendation').style.display = 'none';
+    document.querySelector('.search_result_container').style.display = 'none';
+    fast_custom_param('main_page','false')
+
+
+    if(music.length > 0){
+
+        const default_mainpage_playbutton = document.createElement('button')
+        default_mainpage_playbutton.className = 'default_mainpage_playbutton'
+        default_mainpage_playbutton.addEventListener('click',()=>{
+            // теперь при включении музыки на открытой странице меняется путь поиска песен в альбоме или плейлисте
+            // при активации главной кнопки слушать плейлист если играет песня  в др плейлисте или путь плеера пуст
+            // включать первую песню этого плейлиста
+            const params = new URLSearchParams(window.location.search);
+            const selectId = params.get('selectId')
+            const playedId = params.get('playedId')
+            const play_albm_or_plst = params.get('play_albm_or_plst')
+            const select_albm_or_plst = params.get('select_albm_or_plst')
+
+            if (!audio_player.getAttribute('src') || playedId !== selectId || (playedId == selectId && play_albm_or_plst !==  select_albm_or_plst)){
+                
+                fast_custom_param('play_albm_or_plst',select_albm_or_plst)
+                fast_custom_param('playedId',selectId)
+
+                const params = new URLSearchParams(window.location.search);
+                const playedId = params.get('playedId')
+                click_event_in_main(document.getElementsByClassName('music_button_main')[0])
+            }
+            // а если нет - он ищет в массиве музыки открытой страницы музыку по src плеера и если найдет отображать
+            // включенные кнопки плея у этой песни и этого плейлиста
+
+            else{
+
+                fast_custom_param('play_albm_or_plst',select_albm_or_plst)
+                fast_custom_param('playedId',selectId)
+
+                for(i of document.getElementsByClassName('music_button_main')){
+                    const this_i = JSON.parse(i.value)
+                    if(audio_player.getAttribute('src').substring(14) == this_i.name){
+                        click_event_in_main(i)
+                        break
+                    }
+                }
+                
+            }
+        })
+        
+        default_mainpage_playbutton_image = document.createElement('img')
+        default_mainpage_playbutton_image.src = '/static/image/Group 5.png'
+        default_mainpage_playbutton_image.className = 'default_mainpage_playbutton_image'
+
+        default_mainpage_playbutton.appendChild(default_mainpage_playbutton_image)
+        document.getElementById('all_music_list').appendChild(default_mainpage_playbutton)
+    }
+
+    
+
+    for(i of music){
+    playlist_number_list_music +=1
+    
+    const this_music_container = document.createElement('div')
+    this_music_container.className = 'playlist_this_music_container'
+
+    const this_music_number_list_music = document.createElement('div')
+    this_music_number_list_music.textContent = playlist_number_list_music
+    this_music_number_list_music.className = 'playlist_this_music_number_list'
+    this_music_container.appendChild(this_music_number_list_music)
+
+    const this_music_avatar = document.createElement('img')
+    this_music_avatar.src = `/static/image/album_avatars/${i.music_avatar}`
+    this_music_avatar.className = 'playlist_this_music_avatar'
+    this_music_container.appendChild(this_music_avatar)
+
+    const this_music_name = document.createElement('div')
+    this_music_name.textContent = i.name.slice(0,-4)
+    this_music_name.className = 'playlist_this_music_name'
+    this_music_container.appendChild(this_music_name)
+
+    const this_music_username = document.createElement('div')
+    this_music_username.textContent = i.user_name
+    this_music_username.className = 'playlist_this_music_username'
+    this_music_container.appendChild(this_music_username)
+
+    const this_music_name_album = document.createElement('div')
+    this_music_name_album.textContent = i.name_album
+    this_music_name_album.className = 'playlist_this_music_name_album'
+    this_music_container.appendChild(this_music_name_album)
+
+    
+    const new_button = document.createElement('button')
+    new_button.className = 'music_button_main'
+    new_button.value = JSON.stringify(i)
+    new_button.innerHTML = `<img src='/static/image/play_arrow_filled.png' class='music_button_main_img'>`
+    
+    
+    
+    new_button.addEventListener('click',()=>{
+        const params = new URLSearchParams(window.location.search);
+        const selectId = params.get('selectId')
+        const select_albm_or_plst = params.get('select_albm_or_plst')
+        fast_custom_param('playedId',selectId)
+        fast_custom_param('play_albm_or_plst',select_albm_or_plst)
+        
+        // менять кнопку плея этой песни и всех остальных кнопок плей
+        click_event_in_main(new_button)
+    })
+    
+
+
+    this_music_container.appendChild(new_button)
+    if(data == 'executor'){
+        document.getElementById('all_music_list').style.top = '325px'
+    }
+    else{
+        document.getElementById('all_music_list').style.top = '300px'
+    }
+    
+
+    document.getElementById('all_music_list').appendChild(this_music_container)
+    }
+
+    if(data !== 'executor'){
+    let new_text_username = `${data.user_name} ● 0 треков`
+    if(music.length > 0){
+        new_text_username = `${data.user_name} ● ${music.length} треков`
+    }
+
+    document.querySelector('.main_center_container_header').querySelector('.playlist_main_username').textContent = new_text_username}
+}
+
+
+// сохранять картинки кнопок при перелистывании
+
+function save_img_buttons(){
+    const params = new URLSearchParams(window.location.search);
+    const selectId = params.get('selectId')
+    const playedId = params.get('playedId')
+    const play_albm_or_plst = params.get('play_albm_or_plst')
+    const select_albm_or_plst = params.get('select_albm_or_plst')
+
+    if(selectId == playedId && !audio_player.paused ){
+
+        upd_play_playlist()
+
+        if(!play_albm_or_plst || select_albm_or_plst == play_albm_or_plst){
+            
+            document.getElementsByClassName('default_mainpage_playbutton_image')[0].src = '/static/image/Group 6.png'
+        }
+        
+    }
+    else{
+        try{
+            document.getElementsByClassName('default_mainpage_playbutton_image')[0].src = '/static/image/Group 5.png'
+        }
+        catch(e){
+
+        }
+    }
+}
+
+
+
+
+// play / pause in header_main_container 
+// при нажатии менять картинку кнопки в контейнере одной из списка всех треков и сделать ее рабочей
+
+function click_event_in_main(new_button){
+    
+    const event = JSON.parse(new_button.value)
+
+    for(i of document.getElementsByClassName('music_button_main')){
+        i.querySelector('.music_button_main_img').src = '/static/image/play_arrow_filled.png'
+        i.parentNode.querySelector('.playlist_this_music_name').style.color = '#fff'
+    }
+
+    const imgPlay = new_button.querySelector('.music_button_main_img');
+    new_button.parentNode.querySelector('.playlist_this_music_name').style.color = '#5bff42'
+    imgPlay.src = '/static/image/pause.png'
+    
+    
+    
+    const params = new URLSearchParams(window.location.search);
+    const playedId = params.get('playedId')
+
+    if(playedId){
+        save_img_buttons()
+    }
+    
+
+
+
+if(audio_player.getAttribute('src').substring(14) == event.name){
+    audio_play()
+    
+    
+    
+    if(audio_player.paused){
+        imgPlay.src = '/static/image/play_arrow_filled.png'
+        i.parentNode.querySelector('.playlist_this_music_name').style.color = '#fff'
+        document.getElementsByClassName('default_mainpage_playbutton_image')[0].src = '/static/image/Group 5.png'
+    }
+}
+
+else{
+
+    for(i of document.getElementsByClassName('music_button_main')){
+        i.querySelector('.music_button_main_img').src = '/static/image/play_arrow_filled.png'
+        i.parentNode.querySelector('.playlist_this_music_name').style.color = '#fff'
+    }
+
+    document.getElementsByClassName('default_mainpage_playbutton_image')[0].src = '/static/image/Group 6.png'
+    imgPlay.src = '/static/image/pause.png'
+    new_button.parentNode.querySelector('.playlist_this_music_name').style.color = '#5bff42'
+    
+    new_music(new_button.value)
+}
+}
+
+
+//selected_playlist_music
+// отображать страничку выбранного плейлиста
+
+async function select_playlist(form){
+
+    form.preventDefault()
+    
+
+
+    const data = JSON.parse(form.submitter.value)
+    let img_background
+
+    if(form.submitter.querySelector('img.current_playlist_image')){
+        img_background = form.submitter.querySelector('img.current_playlist_image').getAttribute('src');
+    }
+    else if(form.submitter.querySelector('img.playlist_recommendation_this_playlist_container_img')){
+        img_background = form.submitter.querySelector('img.playlist_recommendation_this_playlist_container_img').getAttribute('src');
+    }
+    
+
+    const playlist = 'Плейлист'
+
+    header_main_container(img_background,data.name,data.user_name,playlist)
+
+
+    const response = await fetch('/select_playlist',{
+        method:'POST',
+        headers:{
+            'Content-Type': 'application/json',
+        },
+
+        body:JSON.stringify(data)
+    })
+    
+
+    const result = await response.json()
+
+    fast_custom_param('select_albm_or_plst','playlist')
+    fast_custom_param('selectId',data.id)
+
+    create_container_for_all_music(result.music,data,playlist)
+
+    save_img_buttons()
+
+
+}
+
+
+
+
+
+if(document.getElementById('select_playlist3')){
+
+document.getElementById('select_playlist3').addEventListener('submit',select_playlist)
+}
+
+
+if(document.getElementById('select_playlist2')){
+
+    document.getElementById('select_playlist2').addEventListener('submit',select_playlist)
+}
+
+if(document.getElementById('select_playlist')){
+
+    document.getElementById('select_playlist').addEventListener('submit',select_playlist)
+}
+
+
+
+
+
+
+async function delete_album(this_album) {
+        const parentButton = this_album.closest('.current_playlist_button');
+        const album_value = JSON.parse(parentButton.getAttribute('value'))
+        let remove_type
+
+        if(this_album.closest('#select_playlist')){
+            remove_type = 'playlist'
+        }
+        else if(this_album.closest('#select_album')){
+            remove_type = 'album'
+        }
+
+        await fetch('/delete_album_from_left_container',{
+            method: 'POST',
+            headers:{
+            'Content-Type': 'application/json'
+            },
+            body:JSON.stringify({
+                album_id:album_value.id,
+                remove_type
+            })
+
+        })
+
+        this_album.closest('.current_playlist').remove()
+    }
+
+
+// selected_album_music
+// отображать страничку выбранного альбома
+async function select_album(form){
+    form.preventDefault()
+
+    
+    const data = JSON.parse(form.submitter.value)
+    
+    let img_background
+    if(form.submitter.querySelector('img.current_playlist_image')){
+        img_background = form.submitter.querySelector('img.current_playlist_image').getAttribute('src');
+    }
+    else if(form.submitter.querySelector('img.playlist_recommendation_this_playlist_container_img')){
+        img_background = form.submitter.querySelector('img.playlist_recommendation_this_playlist_container_img').getAttribute('src')
+    }
+    else if(form.submitter.querySelector('img.album_recommendation_this_album_container_img')){
+        img_background = form.submitter.querySelector('img.album_recommendation_this_album_container_img').getAttribute('src');
+    }
+
+    
+    const album = 'Альбом'
+    
+    header_main_container(img_background,data.name,data.user_name,album)
+
+    const response = await fetch('/select_album',{
+        method:'POST',
+        headers:{
+            'Content-Type': 'application/json',
+        },
+
+        body:JSON.stringify(data)
+    })
+    
+
+    const result = await response.json()
+
+    fast_custom_param('select_albm_or_plst','album')
+    fast_custom_param('selectId',data.id)
+
+    create_container_for_all_music(result.music,data,album)
+
+    save_img_buttons()
+
+}
+
+
+
+if(document.getElementById('select_album')){
+    document.getElementById('select_album').addEventListener('submit',select_album)
+    
+}
+
+if(document.getElementById('select_album_main_container')){
+    document.getElementById('select_album_main_container').addEventListener('submit',select_album)
+}
+
+if(document.getElementById('select_album_main_containerTwo')){
+    document.getElementById('select_album_main_containerTwo').addEventListener('submit',select_album)
+}
+
+// if(document.getElementById('select_album_main_container_search')){
+//     console.log('lol')
+//     document.getElementById('select_album_main_container_search').addEventListener('submit',select_album)
+// }
+
+// play_selected_music
+// включить выбранную музыку
+function new_music(value,not_null=undefined){
+
+    const params = new URLSearchParams(window.location.search);
+    if(not_null){
+        
+
+        fast_custom_param('selectId',0)
+        fast_custom_param('playedId',0)
+    }
+    if(Boolean(params.get('main_page')) == true){
+        audio_player.pause()
+        const {name, user_name, music_avatar} = JSON.parse(value)
+        current_music_image.src = `/static/image/album_avatars/${music_avatar}`
+    
+    current_music_author.textContent = user_name
+    
+    current_music_name.textContent = name.slice(0,-4)
+    
+    play_button_img.src = '/static/image/Group 3.png'
+    audio_player.src = `/static/music/${name}`
+
+    audio_player.play()
+    
+    return
+    }
+
+    
+    const selectId = params.get('selectId')
+    const playedId = params.get('playedId')
+    const play_albm_or_plst = params.get('play_albm_or_plst')
+    const select_albm_or_plst = params.get('select_albm_or_plst')
+
+    audio_player.pause()
+    const {name, user_name, music_avatar} = JSON.parse(value)
+    
+    audio_player.src = `/static/music/${name}`
+    if(selectId == playedId){
+        document.getElementsByClassName('default_mainpage_playbutton_image')[0].src = '/static/image/Group 6.png'
+    }
+
+    current_music_image.src = `/static/image/album_avatars/${music_avatar}`
+    
+    current_music_author.textContent = user_name
+    
+    current_music_name.textContent = name.slice(0,-4)
+    
+    play_button_img.src = '/static/image/Group 3.png'
+
+
+    audio_player.play()
+}
+
+
+//check if playlist update img_button_play in playlist
+// обновить для странички плейлиста или альбома картинку кнопки
+
+function upd_play_playlist(){
+
+    const params = new URLSearchParams(window.location.search);
+
+    for(i of document.getElementsByClassName('music_button_main')){
+        
+        i.querySelector('.music_button_main_img').src = '/static/image/play_arrow_filled.png'
+        i.parentNode.querySelector('.playlist_this_music_name').style.color = '#fff'
+        
+        let data_this_button = JSON.parse(i.value)
+
+        
+        if (data_this_button.name == audio_player.getAttribute('src').substring(14) && params.get('playedId') == params.get('selectId')){
+
+            i.querySelector('.music_button_main_img').src = '/static/image/pause.png'
+            i.parentNode.querySelector('.playlist_this_music_name').style.color = '#5bff42'
+        }
+    }    
+
+
+    if(audio_player.paused){
+        
+        for(i of document.getElementsByClassName('music_button_main')){
+            i.querySelector('.music_button_main_img').src = '/static/image/play_arrow_filled.png'
+            i.parentNode.querySelector('.playlist_this_music_name').style.color = '#fff'
+        }
+    }
+}
+
+
+// play_next_music
+// включить след трек в плейлисте или альбоме
+
+async function next_music_play(form=undefined){
+    const params = new URLSearchParams(window.location.search);
+    const selectId = params.get('selectId')
+    const main_page = String(params.get('main_page'))
+    const playedId = params.get('playedId')
+    const play_albm_or_plst = params.get('play_albm_or_plst')
+    const select_albm_or_plst = params.get('select_albm_or_plst')
+
+    form?.preventDefault()
+    if(!audio_player.getAttribute('src') || audio_player.getAttribute('src') == "" || (main_page == 'true' && Number(params.get('playedId')) == 0 )){
+        return 
+    }
+
+    const current_music_name = audio_player.getAttribute('src').substring(14)
+    
+    const request = {
+        music:current_music_name,
+        album:playedId,
+        album_or_playlist:play_albm_or_plst
+    }
+    
+    const response = await fetch('/next_music',{
+        method:'POST',
+        headers:{
+            'Content-Type': 'application/json',
+        },
+
+        body:JSON.stringify(request),
+    })
+
+    const result = await response.json()
+    await new_music(JSON.stringify(result))
+
+    upd_play_playlist()
+
+}
+
+document.getElementById('next_music_play').addEventListener('submit',next_music_play)
+
+
+// play_previous_music
+// включить предыдущий трек в плейлисте или альбоме
+
+async function previous_music_play(form=undefined){
+    form?.preventDefault()
+    if(Number(audio_player.currentTime) > 2){
+        audio_player.currentTime = 0
+        return
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const selectId = params.get('selectId')
+    const playedId = params.get('playedId')
+    const play_albm_or_plst = params.get('play_albm_or_plst')
+    const select_albm_or_plst = params.get('select_albm_or_plst')
+    const main_page = String(params.get('main_page'))
+    
+    if(!audio_player.getAttribute('src') || audio_player.getAttribute('src') == "" || (main_page == 'true' && Number(params.get('playedId')) == 0 )){
+        return 
+    }
+
+    const current_music_name = audio_player.getAttribute('src').substring(14)
+    const current_album_or_playlist = play_button.getAttribute('value')
+
+    const request = {
+        music:current_music_name,
+        album:playedId,
+        album_or_playlist:play_albm_or_plst
+    }
+    
+    const response = await fetch('/previous_music',{
+        method:'POST',
+        headers:{
+            'Content-Type': 'application/json',
+        },
+
+        body:JSON.stringify(request),
+    })
+
+    const result = await response.json()
+    new_music(JSON.stringify(result))
+    upd_play_playlist()
+}
+
+
+document.getElementById('previous_music_play').addEventListener('submit',previous_music_play)
+
+// окончание трека
+
+audio_player.addEventListener('ended',()=>{
+    fetch('/upd_your_recommendation/add_new_song',{
+        method:'POST',
+        headers:{
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({music:audio_player.getAttribute('src').substring(14)})
+    })
+
+    const params = new URLSearchParams(window.location.search);
+    const play_id = Number(params.get('playedId'))
+    const playlist_or_album = params.get('play_albm_or_plst')
+
+    if(play_id !== 0 && playlist_or_album == 'playlist'){
+        fetch('/upd_your_recommendation/add_new_playlist',{
+        method:'POST',
+        headers:{
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({playlist:params.get('playedId')})
+        })
+    }
+    else if(play_id !== 0 && playlist_or_album == 'album'){
+        fetch('/upd_your_recommendation/add_new_album',{
+        method:'POST',
+        headers:{
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({playlist:params.get('playedId')})
+        })
+    }
+    play_button_img.src = '/static/image/he.png'
+
+    next_music_play()
+})
+
+
+// FRONTEND AUDIO PLAYER
+
+    let last_volume = 1; // задал начальное значение для шкалы и громкости аудио
+    audio_player.volume = last_volume;
+    volume_slider.value = last_volume;
+
+
+
+    function on_off_volume(){
+        if(audio_player.volume > 0){
+            
+            last_volume = audio_player.volume
+            audio_player.volume = 0
+            volume_slider.value = 0
+            volume_button_img.src = '/static/image/Volume x.png'
+            document.querySelectorAll('.volume_slider').forEach(slider => {
+            slider.style.setProperty('--fill-percent', 0 + '%')})
+        }
+        
+        else{
+            audio_player.volume = last_volume
+            volume_slider.value = last_volume
+            volume_button_img.src = '/static/image/Volume 2.png'
+            document.querySelectorAll('.volume_slider').forEach(slider => {
+                slider.style.setProperty('--fill-percent', last_volume*100 + '%')})
+        }
+    }
+
+
+
+    function audio_play(){
+        if(!audio_player.getAttribute('src') || audio_player.getAttribute('src') == ''){
+            return
+        }
+
+        if(audio_player.paused){
+            audio_player.play()
+            const params = new URLSearchParams(window.location.search);
+            
+            if(params.get('main_page') !== 'true' && params.get('playedId') == params.get('selectId')){
+                if(document.getElementsByClassName('default_mainpage_playbutton_image')[0]){
+                document.getElementsByClassName('default_mainpage_playbutton_image')[0].src = '/static/image/Group 6.png'}
+            }
+
+
+            play_button_img.src = '/static/image/Group 3.png'
+        }
+
+        else{
+            audio_player.pause()
+            const params = new URLSearchParams(window.location.search);
+            
+            if(params.get('main_page') !== 'true'){
+                if(document.getElementsByClassName('default_mainpage_playbutton_image')[0]){
+                document.getElementsByClassName('default_mainpage_playbutton_image')[0].src = '/static/image/Group 5.png'}
+            }
+
+            play_button_img.src = '/static/image/he.png'
+        }
+        upd_play_playlist()
+    }
+
+    volume_slider.addEventListener('input',()=>{
+        audio_player.volume = volume_slider.value
+        
+        if(audio_player.volume > 0){
+            volume_button_img.src = '/static/image/Volume 2.png' 
+        }
+        
+        else{
+            volume_button_img.src = '/static/image/Volume x.png'
+        }
+    })
+
+
+    document.querySelectorAll('.volume_slider').forEach(slider => {
+  // Установка начального значения
+  const initialPercent = (slider.value - slider.min) / (slider.max - slider.min) * 100;
+  slider.style.setProperty('--fill-percent', initialPercent + '%');
+  
+  // Обновление при изменении
+  slider.addEventListener('input', function() {
+    const percent = (this.value - this.min) / (this.max - this.min) * 100;
+    this.style.setProperty('--fill-percent', percent + '%');
+  });
+});
+
+// audio player
+
+
+document.querySelectorAll('.currentTime_slider').forEach(slider => {
+  // Установка начального значения
+  const initialPercent = (slider.value - slider.min) / (slider.max - slider.min) * 100;
+  slider.style.setProperty('--fill-percent', initialPercent + '%');
+  
+  // Обновление при изменении
+  slider.addEventListener('input', function() {
+    const percent = (this.value - this.min) / (this.max - this.min) * 100;
+    this.style.setProperty('--fill-percent', percent + '%');
+  });
+});
+
+
+// Форматирование времени в MM:SS
+function formatTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+}
+
+// Инициализация слайдера
+function initTimeSlider() {
+    currentTime_slider.value = 0;
+    currentTime_slider.min = 0;
+    currentTime_slider.step = 0.1;
+    
+    // Стиль для заполненной части
+    currentTime_slider.style.setProperty('--fill-percent', '0%');
+}
+
+// Обновление интерфейса
+function updateTimeDisplay() {
+    const currentTime = audio_player.currentTime;
+    const duration = audio_player.duration;
+    
+    // Обновляем время
+    current_time.textContent = formatTime(currentTime);
+    over_time.textContent = formatTime(duration);
+    
+    // Обновляем слайдер
+    if (duration > 0) {
+        const percent = (currentTime / duration) * 100;
+        
+        currentTime_slider.value = percent;
+        currentTime_slider.style.setProperty('--fill-percent', `${percent}%`);
+    }
+}
+
+// Обработчики событий
+audio_player.addEventListener('loadedmetadata', function() {
+    currentTime_slider.max = 100;
+    over_time.textContent = formatTime(audio_player.duration);
+});
+
+audio_player.addEventListener('timeupdate', updateTimeDisplay);
+
+// Перемотка при изменении слайдера
+currentTime_slider.addEventListener('input', function() {
+    if(!audio_player.getAttribute('src') || audio_player.getAttribute('src') == ""){
+        return
+    }
+
+    const percent = this.value;
+    const seekTime = (percent / 100) * audio_player.duration;
+    audio_player.currentTime = seekTime;
+});
+
+// Перемотка при клике на слайдер
+currentTime_slider.addEventListener('click', function(e) {
+    if(!audio_player.getAttribute('src') || audio_player.getAttribute('src') == ""){
+        return
+    }
+
+    const percent = (e.offsetX / this.clientWidth) * 100;
+    const seekTime = (percent / 100) * audio_player.duration;
+    audio_player.currentTime = seekTime;
+    this.value = percent;
+    this.style.setProperty('--fill-percent', `${percent}%`);
+});
+
+// Инициализация при загрузке
+document.addEventListener('DOMContentLoaded', function() {
+    initTimeSlider();
+});
+
+
+
+
+</script>
+
+<div class="no_preview"></div>
+
+    <div class="preview"><img src="/static/image/prewiev.png" class="preview_img" loading="eager">
+        <div class="animation-container">
+            <canvas id="lottie-canvas"></canvas>
+        </div>
+    </div>
+
+    <script type="module">
+        import { DotLottie } from "https://cdn.jsdelivr.net/npm/@lottiefiles/dotlottie-web/+esm";
+
+        new DotLottie({
+            autoplay: true,
+            loop: true,
+            canvas: document.getElementById("lottie-canvas"),
+            src: "/static/image/Animation - 1743857972077.json", // пример анимации (замените на свою)
+        });
+
+
+    </script>
+
+
+
+
+</body>
+</html>

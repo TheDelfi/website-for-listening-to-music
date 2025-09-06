@@ -1,0 +1,71 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+    <form method="post" enctype="multipart/form-data">
+
+<input type="file" name="music_input_file">
+<input type="text" name="music_input_name" minlength="1">
+<select name="music_select_genre">
+    <option selected disabled>select genre</option>
+    <% for(i of all_genres){ %>
+        <option><%= i.genre %></option>
+        <%}%>
+</select>
+
+<select name="music_select_album">
+    <option selected disabled>select album</option>
+    <% for(i of all_albums){ %>
+        <option><%= i.name %></option>
+        <%}%>
+</select>
+
+
+
+<button type="submit" name="music_button_submit" disabled value="true">add music</button>
+
+
+    </form>
+<script>
+const music_input_file = document.getElementsByName('music_input_file')[0]
+const music_input_name = document.getElementsByName('music_input_name')[0]
+const music_button_submit = document.getElementsByName('music_button_submit')[0]
+const selected_genre = document.getElementsByName('music_select_genre')[0]
+selected_album = document.getElementsByName('music_select_album')[0]
+
+
+selected_genre.addEventListener('change',()=>{
+    if(selected_genre.selectedIndex !== 0 && music_input_name.value.length > 0 && music_input_file.files.length > 0 && selected_album.selectedIndex !== 0){
+        music_button_submit.disabled = false
+    }
+    else{music_button_submit.disabled = true}
+})
+
+music_input_file.addEventListener('change',()=>{
+    if(selected_genre.selectedIndex !== 0 && music_input_name.value.length > 0 && music_input_file.files.length > 0 && selected_album.selectedIndex !== 0){
+        music_button_submit.disabled = false
+    }
+    else{music_button_submit.disabled = true}
+})
+
+music_input_name.addEventListener('input',()=>{
+    if(selected_genre.selectedIndex !== 0 && music_input_name.value.length > 0 && music_input_file.files.length > 0 && selected_album.selectedIndex !== 0){
+        music_button_submit.disabled = false
+    }
+    else{music_button_submit.disabled = true}
+})
+
+selected_album.addEventListener('change',()=>{
+    if(selected_genre.selectedIndex !== 0 && music_input_name.value.length > 0 && music_input_file.files.length > 0 && selected_album.selectedIndex !== 0){
+        music_button_submit.disabled = false
+    }
+    else{music_button_submit.disabled = true}
+})
+
+</script>
+</body>
+</html>

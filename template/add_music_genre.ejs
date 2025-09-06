@@ -1,0 +1,47 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+    <form method="post">
+<input type="text" name="music_genre_input">
+<button type="submit" name="music_genre_button" disabled value="true">add</button>
+
+    </form>
+
+
+    <form id="exit">
+        <button type="submit">exit</button>
+    </form>
+<script>
+
+const music_genre_input = document.getElementsByName('music_genre_input')[0]
+const music_genre_button = document.getElementsByName('music_genre_button')[0]
+
+music_genre_input.addEventListener('input',()=>{
+    if(music_genre_input.value.length > 0){
+        music_genre_button.disabled = false
+    }
+    else{
+        music_genre_button.disabled = true
+    }
+})
+
+</script>
+
+
+<script>
+
+    document.getElementById('exit').addEventListener('submit',()=>{
+        fetch('/musgen/exit_acc',{
+        method:'POST',
+        })
+    })
+
+
+</script>
+</body>
+</html>
