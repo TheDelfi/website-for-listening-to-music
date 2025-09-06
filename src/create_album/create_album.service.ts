@@ -27,7 +27,7 @@ export class CreateAlbumService {
             if (image.mimetype.startsWith('image/')){
                 console.log(2)
                 new_name_image = await data.createAlbum_name + String(path.extname(image.originalname))
-                await fs.writeFile(path.join(__dirname,'..','..','static','image','album_avatars',new_name_image),image.buffer)
+                await fs.writeFile(path.join(__dirname,'..','..', '..','static','image','album_avatars',new_name_image),image.buffer)
             }
             else{
                 new_name_image = 'none.png'

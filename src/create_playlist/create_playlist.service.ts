@@ -33,7 +33,7 @@ export class CreatePlaylistService {
             console.log('yes')
             
             avatar = file.originalname
-            fs.writeFile(path.join(__dirname,'..','..','static','image','playlist_avatars',file.originalname),file.buffer)
+            fs.writeFile(path.join(__dirname,'..','..', '..', 'static','image','playlist_avatars',file.originalname),file.buffer)
         }
         
 

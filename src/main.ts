@@ -9,10 +9,10 @@ import { SelectionOfPerformersService } from './selection_of_performers/selectio
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   
-  app.useStaticAssets(path.join(__dirname, '..', 'static'),{
+  app.useStaticAssets(path.join(__dirname, '..', '..', 'static'),{
     prefix:'/static'
   });  
-  app.setBaseViewsDir(path.join(__dirname,'..','template'))
+  app.setBaseViewsDir(path.join(__dirname,'..', '..', 'template'))
   app.use(cookieParser())
 
   const selectionService = app.get(SelectionOfPerformersService);

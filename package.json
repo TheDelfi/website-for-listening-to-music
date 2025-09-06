@@ -40,6 +40,7 @@
     "passport-oauth2": "^1.8.0",
     "pg": "^8.14.1",
     "postgres": "^3.4.5",
+    "redis": "^4.7.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "yandex-disk": "^0.0.8"

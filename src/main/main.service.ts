@@ -900,7 +900,7 @@ export class MainService {
             
             const file_name = `user_photo_${user_data?.id}${fileType}`
 
-            fs.writeFile(path.join(__dirname, '..', '..', 'static', 'image', 'user_avatars',`${file_name}`),file.buffer,async ()=>{
+            fs.writeFile(path.join(__dirname, '..', '..', '..','static', 'image', 'user_avatars',`${file_name}`),file.buffer,async ()=>{
                 this.TUser.createQueryBuilder()
                 .update()
                 .set({

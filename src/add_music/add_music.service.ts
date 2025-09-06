@@ -64,6 +64,6 @@ export class AddMusicService {
             music_avatar: music_avatar || 'none.png',
         })
         await this.TMusic.save(create_music)
-        await fs.writeFile(path.join(__dirname,'..','..','static','music',nameMusic),music.buffer)
+        await fs.writeFile(path.join(__dirname,'..','..','..','static','music',nameMusic),music.buffer)
     }
 }

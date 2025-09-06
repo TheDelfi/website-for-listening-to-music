@@ -20,7 +20,21 @@ import { Table_user_favorite_executors } from '../../DB_Tables/favorite_user_exe
 
 
 @Module({
-  imports:[TypeOrmModule.forFeature([TableMusic,TableMusic_Genre,TableUser,TableAlbum,Table_Playlist,Table_playlist_and_music,Table_for_recommendation,Table_for_recommendation_playlist,Table_add_playlist,Table_for_recommendation_album,Table_add_album,Table_user_favorite_executors])],
+  imports:[
+    TypeOrmModule.forFeature([
+      TableMusic,
+      TableMusic_Genre,
+      TableUser,
+      TableAlbum,
+      Table_Playlist,
+      Table_playlist_and_music,
+      Table_for_recommendation,
+      Table_for_recommendation_playlist,
+      Table_add_playlist,
+      Table_for_recommendation_album,
+      Table_add_album,
+      Table_user_favorite_executors]),
+  ],
   controllers: [MainController],
   providers:[MainService,CreateRecommendationService],
 })
